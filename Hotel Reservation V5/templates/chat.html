@@ -1,0 +1,598 @@
+<!-- templates/chat.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Palms Hotel Reservation Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .chat-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+        }
+        
+        .user-message {
+            justify-content: flex-end;
+        }
+        
+        .bot-message {
+            justify-content: flex-start;
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-message .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .bot-message .message-bubble {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .message-time {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .reservation-summary {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        .reservation-summary h4 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+        
+        .reservation-summary ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .reservation-summary li {
+            margin-bottom: 5px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .reservation-summary li:before {
+            content: "•";
+            color: #2196f3;
+            position: absolute;
+            left: 0;
+        }
+        
+        .chat-input {
+            padding: 30px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .chat-input input:focus {
+            border-color: #667eea;
+        }
+        
+        .chat-input button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .chat-input button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            color: #666;
+        }
+        
+        .typing-indicator span {
+            height: 8px;
+            width: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1s infinite ease-in-out;
+        }
+        
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .quick-reply {
+            background: #f0f4ff;
+            border: 1px solid #667eea;
+            color: #667eea;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-reply:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .confirmation-box {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .confirmation-box h4 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+        
+        .confirmation-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .confirm-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .cancel-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🏨 The Palms Hotel Reservation Assistant</h1>
+            <p>I'll help you book your perfect stay</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                <div class="message-bubble">
+                    Hello! I'm your hotel reservation assistant. How can I help you today?
+                    <div class="message-time">Just now</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Type your message here..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+    
+    <script>
+        let sessionId = null;
+        
+        // Initialize session
+        fetch('/api/init', { method: 'GET' })
+            .then(response => response.json())
+            .then(data => {
+                sessionId = data.session_id;
+            });
+            
+        fetch('/api/get_session_id', {
+            method: 'POST',
+            headers: {
+                    'Content-Type': 'application/json',
+                    'X-Session-ID': sessionId,
+                },
+                body: JSON.stringify({
+                    session_id: sessionId
+                })
+        })
+        function formatChatTextToHtml(text) {
+            if (!text) return 'Sorry, seems like there was a error in the response please refresh the page and try again. ';
+            
+            // Common receipt/service URL patterns
+            const receiptKeywords = ['receipt', 'invoice'];
+            const receiptDomains = ['booking/confirmation'];
+            
+            // Split into lines for better structured handling
+            const lines = text.split('\n');
+            let htmlContent = '';
+            
+            lines.forEach((line, index) => {
+                if (line.trim() === '') {
+                    // Add paragraph spacing for empty lines
+                    if (index > 0 && index < lines.length - 1) {
+                        htmlContent += '<div class="chat-paragraph-spacing"></div>';
+                    }
+                    return;
+                }
+                
+                let formattedLine = line;
+                
+                // 1. Convert markdown bold **text** to HTML <strong> tags
+                formattedLine = formattedLine.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+                // 2. Enhanced URL detection and formatting
+                const urlRegex = /(http?:\/\/[^\s<]+)/gi;
+                formattedLine = formattedLine.replace(urlRegex, (url) => {
+                    // Check if already wrapped in anchor tag
+                    if (url.includes('<a href') || url.includes('href="')) return url;
+                    
+                    // Clean up the URL - remove trailing punctuation that's not part of the URL
+                    let cleanUrl = url;
+                    const trailingPunctuation = /[.,;:!?)]+$/;
+                    const match = url.match(trailingPunctuation);
+                    let trailingChars = '';
+                    
+                    if (match) {
+                        // Check if the punctuation is likely not part of the URL
+                        // URLs can end with parentheses in some cases
+                        if (!url.includes(')') || !url.endsWith(')')) {
+                            cleanUrl = url.slice(0, -match[0].length);
+                            trailingChars = match[0];
+                        }
+                    }
+                    
+                    const lowerUrl = cleanUrl.toLowerCase();
+                    
+                    // Check if URL looks like a receipt/service link
+                    const isReceipt = receiptKeywords.some(keyword => lowerUrl.includes(keyword)) ||
+                                    receiptDomains.some(domain => lowerUrl.includes(domain)) ||
+                                    // Common receipt URL patterns
+                                    /(receipt|invoice|ticket|confirmation)[^\s]*\.(pdf|html?)$/i.test(cleanUrl) ||
+                                    // URLs with receipt in path
+                                    /\/receipts?\/|\/invoices?\/|\/tickets?\//i.test(cleanUrl);
+                    
+                    // Truncate long URLs for better display
+                    let displayText = cleanUrl;
+                    const maxLength = 50;
+                    
+                    if (cleanUrl.length > maxLength) {
+                        try {
+                            // Try to parse as URL
+                            const urlObj = new URL(cleanUrl.startsWith('http') ? cleanUrl : `https://${cleanUrl}`);
+                            const path = urlObj.pathname + urlObj.search;
+                            
+                            if (urlObj.hostname.length + path.length > maxLength) {
+                                if (urlObj.hostname.length > maxLength - 10) {
+                                    displayText = urlObj.hostname.substring(0, maxLength - 10) + '...';
+                                } else {
+                                    displayText = urlObj.hostname + path.substring(0, maxLength - urlObj.hostname.length - 3) + '...';
+                                }
+                            }
+                        } catch (e) {
+                            // If URL parsing fails, use simple truncation
+                            displayText = cleanUrl.substring(0, maxLength - 3) + '...';
+                        }
+                    }
+                    
+                    const linkClass = isReceipt ? 'receipt-link' : 'generic-link';
+                    
+                    // Ensure URL has proper protocol
+                    let hrefUrl = cleanUrl;
+                    if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://') && !cleanUrl.startsWith('ftp://') && !cleanUrl.startsWith('mailto:')) {
+                        hrefUrl = 'https://' + cleanUrl;
+                    }
+                    
+                    // Return the link with any trailing punctuation preserved after the link
+                    return `${hrefUrl}`;
+                });
+                
+                // 3. Handle special formatting for list items and structured content
+                const trimmedLine = formattedLine.trim();
+                
+                // Check for list items (starting with dash, bullet, or numbered)
+                if (trimmedLine.match(/^[•\-*]\s/) || trimmedLine.match(/^\d+\.\s/)) {
+                    // Remove the bullet/number but keep styling for the content
+                    const listContent = trimmedLine.replace(/^[•\-*]\s/, '').replace(/^\d+\.\s/, '');
+                    htmlContent += `<div class="chat-list-item">${listContent}</div>`;
+                } 
+                // Check for key-value pairs (like "Cancellation Policy: ...")
+                else if (trimmedLine.includes(':')) {
+                    // Add emphasis to the label part
+                    const parts = trimmedLine.split(':');
+                    if (parts.length > 1) {
+                        const label = parts[0];
+                        const value = parts.slice(1).join(':');
+                        htmlContent += `<div class="chat-key-value"><span class="chat-label">${label}:</span><span class="chat-value">${value}</span></div>`;
+                    } else {
+                        htmlContent += `<div class="chat-paragraph">${formattedLine}</div>`;
+                    }
+                }
+                // Regular text line
+                else {
+                    htmlContent += `<div class="chat-paragraph">${formattedLine}</div>`;
+                }
+            });
+            
+            // Wrap everything in a container
+            return `<div class="chat-message-content">${htmlContent}</div>`;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message || !sessionId) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            input.value = '';
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Send to backend
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Session-ID': sessionId
+                },
+                body: JSON.stringify({
+                    message: message,
+                    session_id: sessionId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                removeTypingIndicator();
+                
+                // Add bot response
+                addMessage(data.response, 'bot', data.context);
+
+                
+                // Scroll to bottom
+                scrollToBottom();
+            })
+            .catch(error => {
+                removeTypingIndicator();
+                addMessage('Sorry, something went wrong. Please try again.', 'bot');
+                console.error('Error:', error);
+            });
+        }
+        
+        function addMessage(content, sender, context = null) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            
+            // Add main content
+            bubbleDiv.innerHTML = formatChatTextToHtml(content);
+            
+            // Add reservation summary if available
+            if (context && Object.keys(context).length > 0) {
+                const summaryDiv = createReservationSummary(context);
+                bubbleDiv.appendChild(summaryDiv);
+            }
+            
+            // Add timestamp
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            bubbleDiv.appendChild(timeDiv);
+            
+            messageDiv.appendChild(bubbleDiv);
+            messagesDiv.appendChild(messageDiv);
+            
+            scrollToBottom();
+        }
+        
+        function createReservationSummary(context) {
+            const summaryDiv = document.createElement('div');
+            summaryDiv.className = 'reservation-summary';
+            
+            let summaryHTML = '<h4>📋 Current Reservation</h4><ul>';
+            
+            if (context.check_in) summaryHTML += `<li>Check-in: ${context.check_in}</li>`;
+            if (context.check_out) summaryHTML += `<li>Check-out: ${context.check_out}</li>`;
+            if (context.guest_name) summaryHTML += `<li>Guest: ${context.guest_name}</li>`;
+            if (context.room_category && context.room_category.length > 0) 
+                summaryHTML += `<li>Room: ${Object.keys(context.room_category[0])}</li>`;
+            if (context.guests) summaryHTML += `<li>Guests: ${context.guests}</li>`;
+            if (context.room_rate > 0) 
+                summaryHTML += `<li>Total: LKR ${context.room_rate.toLocaleString()}</li>`;
+            
+            summaryHTML += '</ul>';
+            
+            summaryDiv.innerHTML = summaryHTML;
+            return summaryDiv;
+        }
+        
+        function addQuickReplies(context) {
+            const quickReplies = [];
+            
+            if (!context.check_in || !context.check_out) {
+                quickReplies.push(
+                    'Next week',
+                    'This weekend',
+                    'From Friday to Sunday',
+                    'For 3 nights'
+                );
+            }
+            
+            if (!context.room_type || context.room_type.length === 0) {
+                quickReplies.push(
+                    'Double room',
+                    'Single room',
+                    'Suite',
+                    'With sea view'
+                );
+            }
+            
+            if (!context.guest_name || !context.email || !context.phone) {
+                quickReplies.push(
+                    'My name is John Doe',
+                    'My email is john@example.com',
+                    'My phone is +94 77 123 4567'
+                );
+            }
+            
+            if (quickReplies.length > 0) {
+                const quickRepliesDiv = document.createElement('div');
+                quickRepliesDiv.className = 'quick-replies';
+                
+                quickReplies.forEach(reply => {
+                    const button = document.createElement('button');
+                    button.className = 'quick-reply';
+                    button.textContent = reply;
+                    button.onclick = () => {
+                        document.getElementById('userInput').value = reply;
+                        sendMessage();
+                    };
+                    quickRepliesDiv.appendChild(button);
+                });
+                
+                const messagesDiv = document.getElementById('chatMessages');
+                messagesDiv.appendChild(quickRepliesDiv);
+            }
+        }
+        
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = '<span></span><span></span><span></span>';
+            messagesDiv.appendChild(typingDiv);
+            scrollToBottom();
+        }
+        
+        function removeTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+        
+        function scrollToBottom() {
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        // Auto-focus input
+        document.getElementById('userInput').focus();
+    </script>
+</body>
+</html>
