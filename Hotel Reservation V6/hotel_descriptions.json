@@ -1,0 +1,107 @@
+[
+  {
+    "hotel_name": "The Palms",
+    "topic": "hotel_overview",
+    "content": "The Palms is located in Beruwala, Sri Lanka, offering a tropical seaside experience with the Indian Ocean as its backdrop. Guests enjoy warm hospitality, scenic surroundings, and quality dining.",
+    "contact": {
+      "telephone": "+94 34 719 5000",
+      "email": "Reservations@forthotels.lk"
+    }
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "room_index",
+    "content": "The Palms offers the following room types: Deluxe Room, Suite (Garden View), Suite (Sea View), Guide Room."
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "summary",
+    "content": "The Palms, Beruwala is a seaside hotel in Sri Lanka offering comfortable rooms, ocean or garden views, warm hospitality, and clear family-friendly policies for a relaxed coastal stay."
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "room_description",
+    "room_type": "Deluxe Room",
+    "content": "Deluxe Rooms offer king or twin beds, an en-suite bathroom, and views of either the garden or the sea."
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "room_facilities",
+    "room_type": "Deluxe Room",
+    "facilities": [
+      "Double/Twin Beds",
+      "Air Conditioner",
+      "Free WiFi",
+      "Mini Fridge",
+      "Toiletries",
+      "Tea Making Facilities",
+      "Telephone",
+      "Flat-screen TV",
+      "24-Hour Help Desk",
+      "Room Service",
+      "Safety Deposit Box",
+      "Hairdryer",
+      "Fan",
+      "Satellite Channels"
+    ]
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "room_description",
+    "room_type": "Suite",
+    "content": "Suites provide a spacious and luxurious atmosphere with garden or sea views, a private balcony, and a jacuzzi."
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "room_facilities",
+    "room_type": "Suite",
+    "facilities": [
+      "Double/Twin Beds",
+      "Air Conditioner",
+      "Free WiFi",
+      "Mini Fridge",
+      "Toiletries",
+      "Tea Making Facilities",
+      "Telephone",
+      "Jacuzzi",
+      "Flat-screen TV",
+      "Room Service",
+      "Safety Deposit Box",
+      "Hairdryer",
+      "Fan",
+      "Satellite Channels",
+      "Bath"
+    ]
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "room_description",
+    "room_type": "Guide Room",
+    "content": "Guide Rooms are affordable accommodations designed for guides traveling with guests."
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "accommodation_policies",
+    "content": "Check-in is at 14:00 hrs. Check-out is at 12:00 hrs. Early check-in and late check-out are subject to availability and additional charges. No-show incurs 100% of the accommodation cost."
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "children_policy",
+    "content": "Children aged 0–4.99 stay free on the booked meal plan without an extra bed. Children aged 5–11.99 are charged 50% of the double per-person rate. Extra beds are LKR 3000 per night. Guests aged 12 and above are considered adults."
+  },
+
+  {
+    "hotel_name": "The Palms",
+    "topic": "cancellation_policy",
+    "content": "Cancellations 30–21 days prior incur 25%, 21–14 days incur 50%, 14–7 days incur 75%, and less than 7 days incur 100%. No-shows incur 100%."
+  }
+]
